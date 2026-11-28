@@ -1,6 +1,6 @@
 # Peryqo: 3D concept prototype of a scheduling & optimization engine
 
-**▶ 3D world: https://RT1111-cyber.github.io/peryqo/** · **▶ Guided demo: https://RT1111-cyber.github.io/peryqo/journey.html**
+**▶ 3D world: https://rona-torres.github.io/peryqo/** · **▶ Guided demo: https://rona-torres.github.io/peryqo/journey.html**
 
 ![Peryqo, hospital rostering view after optimization](docs/hospital.png)
 
@@ -13,6 +13,12 @@ Peryqo is a startup concept from our **Entrepreneurship & Innovation** course: o
 | 03 | **Personal life optimization for students** | B2C | A realistic week around exams, lectures, part-time work, travel and budget |
 
 Hospital rostering came out as the strongest use case in our evaluation. The student use case is being validated with a survey among fellow students.
+
+## Try it on your phone
+
+<img src="docs/qr-guided-demo.png" alt="QR code that opens the Peryqo guided demo" width="280">
+
+Scan the code to open the guided demo, or go to https://rona-torres.github.io/peryqo/journey.html
 
 ## Demo videos
 
