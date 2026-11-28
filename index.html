@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>FlowCore — 3D Concept Prototype of a Scheduling &amp; Optimization Engine</title>
-  <meta name="description" content="Interactive 3D concept prototype of FlowCore, a scheduling and optimization engine for hospital rostering, logistics & events, and student life planning. Entrepreneurship & Innovation project by Rona Torres and Sven Chatfield." />
+  <title>Peryqo — 3D Concept Prototype of a Scheduling &amp; Optimization Engine</title>
+  <meta name="description" content="Interactive 3D concept prototype of Peryqo, a scheduling and optimization engine for hospital rostering, logistics & events, and student life planning. Entrepreneurship & Innovation project by Rona Torres and Sven Chatfield." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
@@ -19,7 +19,7 @@
   <header class="brand">
     <div class="logo" aria-hidden="true"><span></span></div>
     <div>
-      <h1>FlowCore</h1>
+      <h1>Peryqo</h1>
       <p>One optimization engine. Three worlds that run on schedules.</p>
     </div>
   </header>
@@ -39,7 +39,12 @@
   <aside id="panel" class="panel" aria-live="polite">
     <div class="tag" id="p-tag">How it works</div>
     <h2 id="p-title">Messy inputs in. A clean plan out.</h2>
-    <p id="p-lead">FlowCore takes people, time slots, rules and preferences, finds the conflicts, and returns a schedule that respects every hard constraint. Pick a use case to see it in action.</p>
+    <p id="p-lead">Peryqo takes people, time slots, rules and preferences, finds the conflicts, and returns a schedule that respects every hard constraint. Pick a use case to see it in action.</p>
+    <div id="p-board" class="board-help" hidden>
+      <div class="bh-title">How to read the board</div>
+      <p id="p-howto"></p>
+      <ul id="p-legend" class="legend"></ul>
+    </div>
     <dl id="p-facts"></dl>
     <div class="metrics" id="p-metrics" hidden>
       <div><span class="m-label" id="m1-l"></span><span class="m-val" id="m1-v"></span></div>
@@ -62,7 +67,7 @@
   <div id="qr-modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="qr-title" hidden>
     <div class="modal-card">
       <h2 id="qr-title">Play with it on your phone</h2>
-      <p>Scan with your camera. Then tap the boards, break the plan and watch FlowCore fix it.</p>
+      <p>Scan with your camera. Then tap the boards, break the plan and watch Peryqo fix it.</p>
       <div id="qr-code" class="qr"></div>
       <p id="qr-url" class="qr-url"></p>
       <div class="actions">

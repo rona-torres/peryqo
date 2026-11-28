@@ -1,12 +1,12 @@
-# FlowCore: 3D concept prototype of a scheduling & optimization engine
+# Peryqo: 3D concept prototype of a scheduling & optimization engine
 
-**▶ Live demo: https://GITHUB_USER.github.io/flowcore/**
+**▶ Live demo: https://GITHUB_USER.github.io/peryqo/**
 
-![FlowCore, hospital rostering view after optimization](docs/hospital.png)
+![Peryqo, hospital rostering view after optimization](docs/hospital.png)
 
-FlowCore is a startup concept from our **Entrepreneurship & Innovation** course: one optimization engine that turns messy schedules into clean, conflict-free plans. The same engine serves three markets:
+Peryqo is a startup concept from our **Entrepreneurship & Innovation** course: one optimization engine that turns messy schedules into clean, conflict-free plans. The same engine serves three markets:
 
-| # | Use case | Segment | What FlowCore plans |
+| # | Use case | Segment | What Peryqo plans |
 |---|----------|---------|---------------------|
 | 01 | **Hospital & clinic staff rostering** | B2B | Weekly shift rosters that respect rest times, qualifications and staff wishes |
 | 02 | **Logistics, transport & events** | B2B | Vehicle routes, delivery windows and clash-free event timetables |
@@ -18,6 +18,7 @@ Hospital rostering came out as the strongest use case in our evaluation. The stu
 
 The course asks for *conceptual* prototypes (wireframes, cardboard or Lego models), not finished products. This is the digital equivalent of a cardboard model: a 3D scene you can explore in the browser that explains the idea and its value in under a minute.
 
+- **Labelled schedule boards:** every card shows who or what it is (e.g. *Anna · Nurse*, *Soest · Delivery*, *Stats prep · Study*), with days, shifts, vehicles or times as row and column headings, a colour legend and a BEFORE/AFTER tag.
 - **Optimization core** in the centre. Data flows in from each use case (coloured particles) and optimized plans flow back (white particles).
 - **Three islands**, one per use case, each with a floating schedule board.
 - **Run optimization** turns a scrambled board full of red conflicts into a clean plan, and the KPIs count up from "before" to "after".
@@ -28,9 +29,9 @@ The course asks for *conceptual* prototypes (wireframes, cardboard or Lego model
 
 > The numbers are simulated for illustration. No real solver runs behind this prototype.
 
-| Overview | Before optimization | Student week |
+| Overview | Logistics timetable | Student week |
 |---|---|---|
-| ![Overview](docs/overview.png) | ![Before](docs/logistics-before.png) | ![Student](docs/student.png) |
+| ![Overview](docs/overview.png) | ![Logistics](docs/logistics.png) | ![Student](docs/student.png) |
 
 ## Tech
 

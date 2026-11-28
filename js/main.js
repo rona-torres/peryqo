@@ -124,72 +124,130 @@ const rings = [0, 1, 2].map((i) => {
 }
 
 // ---------- schedule board (the "plan" floating above each island) ----------
+// Text is drawn onto canvases so every card says what it is (who / what / where).
+function textCanvas(w, h, draw) {
+  const c = document.createElement('canvas'); c.width = w; c.height = h;
+  draw(c.getContext('2d'), w, h);
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = renderer.capabilities.getMaxAnisotropy();
+  return t;
+}
+function fitFont(ctx, text, weight, size, maxW) {
+  let s = size;
+  do { ctx.font = `${weight} ${s}px "Space Grotesk", system-ui, sans-serif`; s -= 2; } while (ctx.measureText(text).width > maxW && s > 20);
+}
+function cardTexture(title, sub) {
+  return textCanvas(512, 256, (ctx, w, h) => {
+    ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, w, h);
+    ctx.fillStyle = '#0b1222'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    fitFont(ctx, title, 700, 92, w - 50); ctx.fillText(title, w / 2, h * 0.42);
+    ctx.globalAlpha = 0.7; fitFont(ctx, sub, 500, 54, w - 50); ctx.fillText(sub, w / 2, h * 0.76);
+  });
+}
+function headerPlane(text, wUnits, hUnits, align = 'center') {
+  const px = 128;
+  const tex = textCanvas(Math.round(wUnits * px * 2), Math.round(hUnits * px * 2), (ctx, w, h) => {
+    ctx.fillStyle = '#cbd5e1'; ctx.textBaseline = 'middle'; ctx.textAlign = align;
+    fitFont(ctx, text, 600, Math.round(h * 0.62), w - 16);
+    ctx.fillText(text, align === 'right' ? w - 8 : w / 2, h / 2);
+  });
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(wUnits, hUnits), new THREE.MeshBasicMaterial({ map: tex, transparent: true }));
+  m.renderOrder = 2;
+  return m;
+}
+
 class Board {
-  constructor({ id, cols, rows, palette, assign, title, color }) {
+  constructor({ id, spec, color }) {
     this.group = new THREE.Group();
-    this.cols = cols; this.rows = rows;
-    const cell = 0.62, gap = 0.1, w = cols * (cell + gap) - gap, h = rows * (cell + gap) - gap;
-    this.w = w; this.h = h;
-    const back = mesh(new THREE.BoxGeometry(w + 0.6, h + 0.6, 0.08), new THREE.MeshStandardMaterial({ color: 0x0e1730, transparent: true, opacity: 0.85, roughness: 0.9 }), { z: -0.12, cast: false });
+    this.spec = spec;
+    const cols = spec.cols.length, rows = spec.rows.length;
+    const cw = 1.2, ch = 0.62, gap = 0.08, headW = 1.35, headH = 0.42;
+    const gw = cols * (cw + gap) - gap, gh = rows * (ch + gap) - gap;
+    const W = gw + headW + 0.5, H = gh + headH + 0.5;
+    // grid area is offset right so row headers fit on the left
+    const ox = (headW) / 2, oy = -headH / 2;
+    this.w = gw; this.h = gh; this.ox = ox; this.oy = oy;
+    const back = mesh(new THREE.BoxGeometry(W, H, 0.08), new THREE.MeshStandardMaterial({ color: 0x0e1730, transparent: true, opacity: 0.9, roughness: 0.9 }), { z: -0.12, cast: false });
     this.group.add(back);
-    const frame = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(w + 0.6, h + 0.6, 0.08)), new THREE.LineBasicMaterial({ color, transparent: true, opacity: 0.7 }));
+    const frame = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(W, H, 0.08)), new THREE.LineBasicMaterial({ color, transparent: true, opacity: 0.7 }));
     frame.position.z = -0.12;
     this.group.add(frame);
-    const geo = new THREE.BoxGeometry(cell, cell, 0.16);
+    const left = ox - gw / 2, top = oy + gh / 2;
+    spec.cols.forEach((t, c) => { const p = headerPlane(t, cw, headH); p.position.set(left + cw / 2 + c * (cw + gap), top + headH / 2 + 0.06, -0.06); this.group.add(p); });
+    spec.rows.forEach((t, r) => { const p = headerPlane(t, headW - 0.1, ch, 'right'); p.position.set(left - headW / 2 - 0.02, top - ch / 2 - r * (ch + gap), -0.06); this.group.add(p); });
+    // faint slot outlines so empty slots read as "gaps"
+    const slotGeo = new THREE.PlaneGeometry(cw, ch), slotMat = new THREE.MeshBasicMaterial({ color: 0x1e2b4d, transparent: true, opacity: 0.8 });
+    const geo = new THREE.BoxGeometry(cw, ch, 0.14);
+    const palette = spec.legend.map(([, hex]) => new THREE.Color(hex));
     this.blocks = [];
-    for (let c = 0; c < cols; c++) for (let r = 0; r < rows; r++) {
-      const cat = assign(c, r);
-      const m = new THREE.Mesh(geo, mat(palette[cat], { emissive: palette[cat], emissiveIntensity: 0.35, roughness: 0.4 }));
+    spec.cells.forEach((rowStr, r) => rowStr.split(' ').reduce((acc, tok) => {
+      // tokens are "Name:cat", names may contain spaces → re-join until a ":<digit>" token ends
+      acc.buf.push(tok); if (/:\d$/.test(tok)) { acc.out.push(acc.buf.join(' ')); acc.buf = []; } return acc;
+    }, { buf: [], out: [] }).out.forEach((cell, c) => {
+      const [name, catS] = cell.split(/:(?=\d$)/); const cat = +catS;
+      const home = new THREE.Vector3(left + cw / 2 + c * (cw + gap), top - ch / 2 - r * (ch + gap), 0);
+      const slot = new THREE.Mesh(slotGeo, slotMat); slot.position.copy(home).setZ(-0.07); this.group.add(slot);
+      const tex = cardTexture(name, spec.legend[cat][0]);
+      const front = new THREE.MeshStandardMaterial({ map: tex, emissiveMap: tex, color: palette[cat], emissive: palette[cat], emissiveIntensity: 0.35, roughness: 0.5 });
+      const side = mat(palette[cat], { emissive: palette[cat], emissiveIntensity: 0.25 });
+      const m = new THREE.Mesh(geo, [side, side, side, side, front, side]);
       m.castShadow = true;
-      const home = new THREE.Vector3(-w / 2 + cell / 2 + c * (cell + gap), h / 2 - cell / 2 - r * (cell + gap), 0);
-      this.blocks.push({ m, home, color: new THREE.Color(palette[cat]), from: new THREE.Vector3(), to: new THREE.Vector3(), rFrom: 0, rTo: 0, cFrom: new THREE.Color(), cTo: new THREE.Color(), delay: c * 0.06 + r * 0.03 });
+      this.blocks.push({ m, front, side, home, color: palette[cat].clone(), name, from: new THREE.Vector3(), to: new THREE.Vector3(), rFrom: 0, rTo: 0, cFrom: new THREE.Color(), cTo: new THREE.Color(), delay: c * 0.06 + r * 0.03 });
       this.group.add(m);
-    }
-    const l = label(title, color, 'core', id);
-    l.obj.position.set(0, h / 2 + 0.75, 0);
+    }));
+    const l = label(spec.title, color, 'core', id);
+    l.obj.position.set(0, H / 2 + 1.05, 0);
     this.group.add(l.obj);
+    const chip = label('', color, 'chip', id);
+    chip.obj.position.set(0, H / 2 + 0.42, 0);
+    this.group.add(chip.obj);
+    this.chip = chip.el;
     this.anim = null;
     this.scramble(true);
   }
+  setChip(state) { this.chip.textContent = state === 'working' ? 'OPTIMIZING…' : this.spec.chip[state]; this.chip.dataset.state = state; }
   scramble(instant = false) {
-    const bad = new THREE.Color(0xf87171), dim = new THREE.Color(0x475569);
+    const bad = new THREE.Color(0xf87171), dim = new THREE.Color(0x94a3b8);
     this.blocks.forEach((b) => {
-      b.from.copy(b.m.position); b.rFrom = b.m.rotation.z; b.cFrom.copy(b.m.material.color);
+      b.from.copy(b.m.position); b.rFrom = b.m.rotation.z; b.cFrom.copy(b.front.color);
       const conflict = Math.random() < 0.3;
-      // cluster blocks into overlapping piles to read as "double-booked"
+      // cards pile up on top of each other: reads as double-booked, and leaves empty slots behind
       const pile = Math.random() < 0.5 ? -1 : 1;
-      b.to.set(pile * (Math.random() * this.w * 0.45), (Math.random() - 0.5) * this.h * 0.9, 0.15 + Math.random() * 1.4);
-      b.rTo = (Math.random() - 0.5) * 1.2;
+      b.to.set(this.ox + pile * (Math.random() * this.w * 0.4), this.oy + (Math.random() - 0.5) * this.h * 0.8, 0.15 + Math.random() * 1.4);
+      b.rTo = (Math.random() - 0.5) * 0.9;
       b.cTo.copy(conflict ? bad : dim);
-      b.conflict = conflict;
     });
-    this.lift = false;
+    this.lift = false; this.onDone = null;
     this.start(instant ? 0 : 0.9);
     this.optimized = false;
+    this.setChip('before');
   }
   // knock a few planned slots out of the grid (sick call, breakdown, moved exam…)
   disrupt(indices) {
     const bad = new THREE.Color(0xf87171);
     this.blocks.forEach((b, i) => {
-      b.from.copy(b.m.position); b.rFrom = b.m.rotation.z; b.cFrom.copy(b.m.material.color);
+      b.from.copy(b.m.position); b.rFrom = b.m.rotation.z; b.cFrom.copy(b.front.color);
       if (indices.includes(i)) {
         b.to.copy(b.home).add(new THREE.Vector3((Math.random() - 0.5) * 0.7, (Math.random() - 0.5) * 0.5, 1.3));
-        b.rTo = (Math.random() - 0.5) * 1.1; b.cTo.copy(bad);
-      } else { b.to.copy(b.m.position); b.rTo = b.m.rotation.z; b.cTo.copy(b.m.material.color); }
+        b.rTo = (Math.random() - 0.5) * 0.8; b.cTo.copy(bad);
+      } else { b.to.copy(b.m.position); b.rTo = b.m.rotation.z; b.cTo.copy(b.front.color); }
     });
-    this.lift = false;
+    this.lift = false; this.onDone = null;
     this.start(0.45, false);
     this.optimized = false;
+    this.setChip('disrupted');
   }
   get busy() { return !!this.anim; }
   optimize() {
     this.blocks.forEach((b) => {
-      b.from.copy(b.m.position); b.rFrom = b.m.rotation.z; b.cFrom.copy(b.m.material.color);
+      b.from.copy(b.m.position); b.rFrom = b.m.rotation.z; b.cFrom.copy(b.front.color);
       b.to.copy(b.home); b.rTo = 0; b.cTo.copy(b.color);
     });
     this.lift = true;
     this.start(1.4);
     this.optimized = true;
+    this.setChip('working');
+    this.onDone = () => this.setChip('after');
   }
   start(duration, stagger = true) { this.anim = { t0: performance.now() / 1000, duration, stagger }; if (duration === 0) this.update(Infinity); }
   update(now) {
@@ -203,10 +261,11 @@ class Board {
       b.m.position.lerpVectors(b.from, b.to, k);
       if (this.lift) b.m.position.z += Math.sin(k * Math.PI) * 0.8; // little "lift" while settling
       b.m.rotation.z = b.rFrom + (b.rTo - b.rFrom) * k;
-      b.m.material.color.lerpColors(b.cFrom, b.cTo, k);
-      b.m.material.emissive.copy(b.m.material.color);
+      b.front.color.lerpColors(b.cFrom, b.cTo, k);
+      b.front.emissive.copy(b.front.color);
+      b.side.color.copy(b.front.color); b.side.emissive.copy(b.front.color);
     });
-    if (done) this.anim = null;
+    if (done) { this.anim = null; const f = this.onDone; this.onDone = null; f && f(); }
   }
 }
 
@@ -333,11 +392,7 @@ const P = {
 }
 
 // ---------- boards ----------
-const boards = {
-  hospital: new Board({ id: 'hospital', cols: 7, rows: 3, color: '#2dd4bf', title: 'WEEKLY ROSTER · 3 SHIFTS × 7 DAYS', palette: [0x2dd4bf, 0x5eead4, 0x0d9488], assign: (c, r) => r }),
-  logistics: new Board({ id: 'logistics', cols: 8, rows: 3, color: '#fbbf24', title: 'FLEET & VENUE TIMETABLE', palette: [0xfbbf24, 0xf59e0b, 0xfde68a], assign: (c, r) => (c + r) % 3 }),
-  student: new Board({ id: 'student', cols: 7, rows: 4, color: '#a78bfa', title: 'MY WEEK · STUDY · WORK · TRAVEL · FREE', palette: [0xa78bfa, 0xf472b6, 0x60a5fa, 0x34d399], assign: (c, r) => r }),
-};
+const boards = Object.fromEntries(Object.entries(USE_CASES).map(([id, uc]) => [id, new Board({ id, spec: uc.board, color: uc.hex })]));
 Object.entries(boards).forEach(([id, b]) => {
   const isl = islands[id];
   b.group.position.copy(isl.group.position).add(new THREE.Vector3(0, 6.3, 0)).addScaledVector(isl.out, -0.6);
@@ -389,6 +444,15 @@ function renderFacts(facts) {
     panel.facts.append(dt, dd);
   });
 }
+function renderBoardHelp(uc) {
+  const box = $('#p-board'); box.hidden = false;
+  $('#p-howto').textContent = uc.board.howto;
+  const lg = $('#p-legend'); lg.innerHTML = '';
+  [...uc.board.legend, ['Conflict', '#f87171'], ['Not placed yet', '#94a3b8']].forEach(([name, hex]) => {
+    const li = document.createElement('li'); const sw = document.createElement('span');
+    sw.className = 'sw'; sw.style.background = hex; li.append(sw, document.createTextNode(name)); lg.append(li);
+  });
+}
 function setMetrics(uc, state) {
   uc.metrics.forEach((m, i) => {
     $(`#m${i + 1}-l`).textContent = m.label;
@@ -421,6 +485,7 @@ function select(id) {
     document.documentElement.style.setProperty('--tagc', '#e8ecf5');
     panel.tag.textContent = OVERVIEW.tag; panel.title.textContent = OVERVIEW.title; panel.lead.textContent = OVERVIEW.lead;
     renderFacts(OVERVIEW.facts);
+    $('#p-board').hidden = true;
     panel.metrics.hidden = true; panel.actions.hidden = true;
     flyTo(HOME.pos, HOME.target, () => { controls.autoRotate = !reduceMotion; });
     return;
@@ -429,6 +494,7 @@ function select(id) {
   document.documentElement.style.setProperty('--tagc', uc.hex);
   panel.tag.textContent = uc.tag; panel.title.textContent = uc.title; panel.lead.textContent = uc.lead;
   renderFacts(uc.facts);
+  renderBoardHelp(uc);
   panel.metrics.hidden = false; panel.actions.hidden = false;
   countToken++;
   setMetrics(uc, boards[id].optimized ? 'after' : 'before');
@@ -436,8 +502,8 @@ function select(id) {
   setRunBtn(boards[id].optimized);
   controls.autoRotate = false;
   const isl = islands[id];
-  const focus = isl.group.position.clone().setY(4.2);
-  const camPos = isl.group.position.clone().addScaledVector(isl.out, isMobile ? 25 : 16).setY(isMobile ? 12 : 7.5);
+  const focus = isl.group.position.clone().setY(isMobile ? 4.4 : 4.8);
+  const camPos = isl.group.position.clone().addScaledVector(isl.out, isMobile ? 27 : 18).setY(isMobile ? 12 : 8);
   flyTo(camPos, focus, () => {
     if (!visited.has(id)) { visited.add(id); setTimeout(() => current === id && runOptimization(), 500); }
   });
