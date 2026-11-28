@@ -198,7 +198,7 @@ class Board {
     const l = label(spec.title, color, 'core', id);
     l.obj.position.set(0, H / 2 + 1.05, 0);
     this.group.add(l.obj);
-    const chip = label('', color, 'chip', id);
+    const chip = label('', color, 'chip', 'chip:' + id);
     chip.obj.position.set(0, H / 2 + 0.42, 0);
     this.group.add(chip.obj);
     this.chip = chip.el;
@@ -479,7 +479,7 @@ function countMetrics(uc, from = uc.metrics.map((m) => m.before), dur = 1600) {
 
 function select(id) {
   current = id;
-  labels.forEach((l) => { l.obj.visible = id === 'overview' || l.owner === id; });
+  labels.forEach((l) => { const chip = String(l.owner).startsWith('chip:'); l.obj.visible = id === 'overview' ? !chip : l.owner === id || l.owner === 'chip:' + id; });
   document.querySelectorAll('.uc').forEach((b) => b.classList.toggle('active', b.dataset.id === id));
   if (id === 'overview') {
     document.documentElement.style.setProperty('--tagc', '#e8ecf5');
