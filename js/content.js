@@ -17,6 +17,8 @@ export const OVERVIEW = {
 
 export const USE_CASES = {
   hospital: {
+    tip: 'Tap any shift on the board to cancel it and watch the engine fix the gap.',
+    disruption: { button: 'Nurse calls in sick', event: 'A nurse called in sick, so 2–3 shifts are uncovered.', tap: 'You removed a shift, so the roster has a gap.', fixed: 'Cover found, with rest-time rules still respected.' },
     short: '01 · Hospital rostering',
     hex: '#2dd4bf',
     tag: 'Use case 01 · B2B',
@@ -35,6 +37,8 @@ export const USE_CASES = {
     ],
   },
   logistics: {
+    tip: 'Tap any slot on the timetable to cancel it and watch the engine re-route.',
+    disruption: { button: 'Truck breaks down', event: 'A truck broke down, so deliveries are at risk.', tap: 'You cancelled a slot, so a delivery has no vehicle.', fixed: 'Loads moved to other vehicles, still inside their time windows.' },
     short: '02 · Logistics & events',
     hex: '#fbbf24',
     tag: 'Use case 02 · B2B',
@@ -52,6 +56,8 @@ export const USE_CASES = {
     ],
   },
   student: {
+    tip: 'Tap any block in your week to move it and watch the plan adapt.',
+    disruption: { button: 'Exam moved forward', event: 'An exam moved forward a week, so study blocks clash.', tap: 'You blocked a slot, so something has to move.', fixed: 'Study time shifted and your free evenings protected.' },
     short: '03 · Student life',
     hex: '#a78bfa',
     tag: 'Use case 03 · B2C',
@@ -70,3 +76,7 @@ export const USE_CASES = {
     ],
   },
 };
+
+// Public link the QR code points to. On GitHub Pages the page's own address is used automatically.
+// Elsewhere (e.g. a hosted preview) this link is used instead.
+export const PUBLIC_URL = 'https://claude.ai/artifact/VdFEydB5mx1EtFJftVvCra';

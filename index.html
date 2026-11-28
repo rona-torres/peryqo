@@ -24,6 +24,11 @@
     </div>
   </header>
 
+  <button id="btn-qr" class="qr-btn" aria-haspopup="dialog">
+    <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M3 3h8v8H3V3zm2 2v4h4V5H5zm8-2h8v8h-8V3zm2 2v4h4V5h-4zM3 13h8v8H3v-8zm2 2v4h4v-4H5zm11-2h2v2h-2v-2zm-3 0h2v3h-2v-3zm5 3h3v2h-3v-2zm-5 2h3v3h-3v-3zm5 2h3v1h-3v-1zm1-7h2v2h-2v-2z"/></svg>
+    Open on your phone
+  </button>
+
   <nav class="usecases" aria-label="Use cases">
     <button class="uc" data-id="overview"><span class="dot" style="--c:#e8ecf5"></span>Overview</button>
     <button class="uc" data-id="hospital"><span class="dot" style="--c:#2dd4bf"></span>Hospital rostering</button>
@@ -45,16 +50,31 @@
       <button id="btn-run" class="primary">▶ Run optimization</button>
       <button id="btn-reset" class="ghost">Scramble again</button>
     </div>
+    <p id="p-status" class="status" role="status"></p>
     <p class="note">Concept prototype — numbers are simulated for illustration.</p>
   </aside>
 
   <footer class="credits">
     <span>Entrepreneurship &amp; Innovation project · Rona Torres &amp; Sven Chatfield</span>
-    <span class="hint">Drag to orbit · scroll to zoom · click an island</span>
+    <span class="hint">Drag to orbit · scroll to zoom · click an island · tap the board to break the plan</span>
   </footer>
+
+  <div id="qr-modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="qr-title" hidden>
+    <div class="modal-card">
+      <h2 id="qr-title">Play with it on your phone</h2>
+      <p>Scan with your camera. Then tap the boards, break the plan and watch FlowCore fix it.</p>
+      <div id="qr-code" class="qr"></div>
+      <p id="qr-url" class="qr-url"></p>
+      <div class="actions">
+        <button id="qr-copy" class="ghost">Copy link</button>
+        <button id="qr-close" class="primary">Close</button>
+      </div>
+    </div>
+  </div>
 
   <div id="loader">Booting the engine…</div>
 
+  <script src="vendor/qrcode.js"></script>
   <script type="module" src="js/main.js"></script>
 </body>
 </html>

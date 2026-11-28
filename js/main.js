@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { OrbitControls } from '../vendor/OrbitControls.js';
 import { CSS2DRenderer, CSS2DObject } from '../vendor/CSS2DRenderer.js';
-import { USE_CASES, OVERVIEW } from './content.js';
+import { USE_CASES, OVERVIEW, PUBLIC_URL } from './content.js';
 
 const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const isMobile = window.matchMedia('(max-width: 820px)').matches;
@@ -163,28 +163,45 @@ class Board {
       b.cTo.copy(conflict ? bad : dim);
       b.conflict = conflict;
     });
+    this.lift = false;
     this.start(instant ? 0 : 0.9);
     this.optimized = false;
   }
+  // knock a few planned slots out of the grid (sick call, breakdown, moved exam…)
+  disrupt(indices) {
+    const bad = new THREE.Color(0xf87171);
+    this.blocks.forEach((b, i) => {
+      b.from.copy(b.m.position); b.rFrom = b.m.rotation.z; b.cFrom.copy(b.m.material.color);
+      if (indices.includes(i)) {
+        b.to.copy(b.home).add(new THREE.Vector3((Math.random() - 0.5) * 0.7, (Math.random() - 0.5) * 0.5, 1.3));
+        b.rTo = (Math.random() - 0.5) * 1.1; b.cTo.copy(bad);
+      } else { b.to.copy(b.m.position); b.rTo = b.m.rotation.z; b.cTo.copy(b.m.material.color); }
+    });
+    this.lift = false;
+    this.start(0.45, false);
+    this.optimized = false;
+  }
+  get busy() { return !!this.anim; }
   optimize() {
     this.blocks.forEach((b) => {
       b.from.copy(b.m.position); b.rFrom = b.m.rotation.z; b.cFrom.copy(b.m.material.color);
       b.to.copy(b.home); b.rTo = 0; b.cTo.copy(b.color);
     });
+    this.lift = true;
     this.start(1.4);
     this.optimized = true;
   }
-  start(duration) { this.anim = { t0: performance.now() / 1000, duration }; if (duration === 0) this.update(Infinity); }
+  start(duration, stagger = true) { this.anim = { t0: performance.now() / 1000, duration, stagger }; if (duration === 0) this.update(Infinity); }
   update(now) {
     if (!this.anim) return;
     let done = true;
     this.blocks.forEach((b) => {
       const d = this.anim.duration;
-      const t = d === 0 ? 1 : Math.min(1, Math.max(0, (now - this.anim.t0 - b.delay) / d));
+      const t = d === 0 ? 1 : Math.min(1, Math.max(0, (now - this.anim.t0 - (this.anim.stagger ? b.delay : 0)) / d));
       if (t < 1) done = false;
       const k = ease(t);
       b.m.position.lerpVectors(b.from, b.to, k);
-      if (this.optimized) b.m.position.z += Math.sin(k * Math.PI) * 0.8; // little "lift" while settling
+      if (this.lift) b.m.position.z += Math.sin(k * Math.PI) * 0.8; // little "lift" while settling
       b.m.rotation.z = b.rFrom + (b.rTo - b.rFrom) * k;
       b.m.material.color.lerpColors(b.cFrom, b.cTo, k);
       b.m.material.emissive.copy(b.m.material.color);
@@ -360,7 +377,7 @@ Object.entries(islands).forEach(([id, isl]) => {
 // ---------- UI ----------
 const $ = (s) => document.querySelector(s);
 const panel = { tag: $('#p-tag'), title: $('#p-title'), lead: $('#p-lead'), facts: $('#p-facts'), metrics: $('#p-metrics'), actions: $('#p-actions') };
-const runBtn = $('#btn-run'), resetBtn = $('#btn-reset');
+const runBtn = $('#btn-run'), resetBtn = $('#btn-reset'), statusEl = $('#p-status');
 let current = 'overview';
 const visited = new Set();
 
@@ -380,13 +397,15 @@ function setMetrics(uc, state) {
     el.className = 'm-val ' + (state === 'after' ? 'good' : 'bad');
   });
 }
-function countMetrics(uc) {
-  const t0 = performance.now(), dur = 1600;
+let countToken = 0;
+function countMetrics(uc, from = uc.metrics.map((m) => m.before), dur = 1600) {
+  const t0 = performance.now(), token = ++countToken;
   const step = () => {
+    if (token !== countToken) return;
     const k = ease(Math.min(1, (performance.now() - t0) / dur));
     uc.metrics.forEach((m, i) => {
       const el = $(`#m${i + 1}-v`);
-      el.textContent = m.fmt(m.before + (m.after - m.before) * k);
+      el.textContent = m.fmt(from[i] + (m.after - from[i]) * k);
       if (k === 1) el.className = 'm-val good';
     });
     if (k < 1) requestAnimationFrame(step);
@@ -411,7 +430,9 @@ function select(id) {
   panel.tag.textContent = uc.tag; panel.title.textContent = uc.title; panel.lead.textContent = uc.lead;
   renderFacts(uc.facts);
   panel.metrics.hidden = false; panel.actions.hidden = false;
+  countToken++;
   setMetrics(uc, boards[id].optimized ? 'after' : 'before');
+  setStatus(boards[id].optimized ? uc.tip : 'Press the button, or tap the board, to let the engine plan.');
   setRunBtn(boards[id].optimized);
   controls.autoRotate = false;
   const isl = islands[id];
@@ -429,20 +450,59 @@ function runOptimization() {
   orbPulse = 1;
   countMetrics(USE_CASES[id]);
   setRunBtn(true);
+  setStatus('✓ Plan ready. ' + USE_CASES[id].tip);
+  buzz(20);
 }
-function setRunBtn(done) { runBtn.disabled = done; runBtn.textContent = done ? '✓ Optimized' : '▶ Run optimization'; }
-runBtn.addEventListener('click', runOptimization);
+
+// a disruption knocks slots out, then the engine re-plans on its own
+let replanTimer = null;
+function disrupt(id, indices, message) {
+  const b = boards[id], uc = USE_CASES[id];
+  if (b.busy || !b.optimized) return;
+  if (!indices) {
+    const n = 2 + Math.floor(Math.random() * 2), pool = [...b.blocks.keys()];
+    indices = Array.from({ length: n }, () => pool.splice(Math.floor(Math.random() * pool.length), 1)[0]);
+  }
+  b.disrupt(indices);
+  buzz([30, 40, 30]);
+  countToken++;
+  const hit = uc.metrics.map((m) => m.after + (m.before - m.after) * (0.25 + indices.length * 0.07));
+  uc.metrics.forEach((m, i) => { const el = $(`#m${i + 1}-v`); el.textContent = m.fmt(hit[i]); el.className = 'm-val bad'; });
+  setStatus(`⚠ ${message || uc.disruption.event} Re-planning…`, 'warn');
+  runBtn.disabled = true;
+  clearTimeout(replanTimer);
+  replanTimer = setTimeout(() => {
+    b.optimize();
+    streams.find((s) => s.id === id).boost = 1; orbPulse = 1;
+    if (current === id) {
+      countMetrics(uc, hit, 1200);
+      setStatus(`✓ ${uc.disruption.fixed} Re-planned in ${(0.4 + Math.random() * 0.6).toFixed(1)} s.`, 'ok');
+      setRunBtn(true);
+    }
+    buzz(20);
+  }, 1300);
+}
+function setStatus(text, kind = '') { statusEl.textContent = text; statusEl.className = 'status ' + kind; }
+function buzz(p) { try { navigator.vibrate && navigator.vibrate(p); } catch (_) { /* not allowed here */ } }
+function setRunBtn(optimized) {
+  runBtn.disabled = false;
+  runBtn.dataset.mode = optimized ? 'disrupt' : 'run';
+  runBtn.textContent = optimized ? `⚡ ${USE_CASES[current].disruption.button}` : '▶ Run optimization';
+}
+runBtn.addEventListener('click', () => (runBtn.dataset.mode === 'disrupt' ? disrupt(current) : runOptimization()));
 resetBtn.addEventListener('click', () => {
   if (current === 'overview') return;
+  clearTimeout(replanTimer); countToken++;
   boards[current].scramble();
   setMetrics(USE_CASES[current], 'before');
   setRunBtn(false);
+  setStatus('Back to the messy version. Run it again.');
 });
 document.querySelectorAll('.uc').forEach((b) => b.addEventListener('click', () => select(b.dataset.id)));
 window.addEventListener('keydown', (e) => {
   const map = { '0': 'overview', '1': 'hospital', '2': 'logistics', '3': 'student', Escape: 'overview' };
   if (map[e.key]) select(map[e.key]);
-  if (e.key === ' ' && current !== 'overview') { e.preventDefault(); runOptimization(); }
+  if (e.key === ' ' && current !== 'overview') { e.preventDefault(); runBtn.click(); }
 });
 
 // click on islands (ignore drags)
@@ -453,10 +513,47 @@ renderer.domElement.addEventListener('pointerup', (e) => {
   if (!down || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 6) return;
   ndc.set((e.clientX / window.innerWidth) * 2 - 1, -(e.clientY / window.innerHeight) * 2 + 1);
   ray.setFromCamera(ndc, camera);
+  if (current !== 'overview') { // tap a slot on the board to break it
+    const b = boards[current];
+    const bh = ray.intersectObjects(b.blocks.map((x) => x.m), false)[0];
+    if (bh) {
+      if (!b.optimized) runOptimization();
+      else disrupt(current, [b.blocks.findIndex((x) => x.m === bh.object)], USE_CASES[current].disruption.tap);
+      return;
+    }
+  }
   const hit = ray.intersectObjects(clickable, false)[0];
   if (hit) select(hit.object.userData.id);
 });
 controls.addEventListener('start', () => { controls.autoRotate = false; tween = null; });
+renderer.domElement.addEventListener('pointermove', (e) => {
+  if (e.pointerType !== 'mouse') return;
+  ndc.set((e.clientX / window.innerWidth) * 2 - 1, -(e.clientY / window.innerHeight) * 2 + 1);
+  ray.setFromCamera(ndc, camera);
+  const targets = current === 'overview' ? clickable : boards[current].blocks.map((x) => x.m);
+  renderer.domElement.style.cursor = ray.intersectObjects(targets, false).length ? 'pointer' : '';
+});
+
+// ---------- "open on your phone" QR ----------
+{
+  const here = location.origin + location.pathname;
+  const url = location.hostname.endsWith('github.io') || !PUBLIC_URL ? here : PUBLIC_URL;
+  const modal = $('#qr-modal');
+  const qr = window.qrcode(0, 'M'); qr.addData(url); qr.make();
+  $('#qr-code').innerHTML = qr.createSvgTag({ cellSize: 6, margin: 2, scalable: true });
+  $('#qr-url').textContent = url.replace(/^https?:\/\//, '');
+  const open = () => { modal.hidden = false; $('#qr-close').focus(); };
+  const close = () => { modal.hidden = true; };
+  $('#btn-qr').addEventListener('click', open);
+  $('#qr-close').addEventListener('click', close);
+  modal.addEventListener('click', (e) => { if (e.target === modal) close(); });
+  window.addEventListener('keydown', (e) => { if (e.key === 'Escape') close(); });
+  $('#qr-copy').addEventListener('click', async () => {
+    try { await navigator.clipboard.writeText(url); $('#qr-copy').textContent = 'Copied'; } catch (_) { $('#qr-copy').textContent = 'Copy failed. Select the link above.'; }
+    setTimeout(() => { $('#qr-copy').textContent = 'Copy link'; }, 1800);
+  });
+  if (new URLSearchParams(location.search).has('qr') || location.hash === '#qr') open();
+}
 
 // ---------- camera tween ----------
 let tween = null;

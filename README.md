@@ -21,8 +21,10 @@ The course asks for *conceptual* prototypes (wireframes, cardboard or Lego model
 - **Optimization core** in the centre. Data flows in from each use case (coloured particles) and optimized plans flow back (white particles).
 - **Three islands**, one per use case, each with a floating schedule board.
 - **Run optimization** turns a scrambled board full of red conflicts into a clean plan, and the KPIs count up from "before" to "after".
+- **Break the plan:** once a plan is ready, trigger a real-world disruption (*nurse calls in sick*, *truck breaks down*, *exam moved forward*) or tap any slot on the board to knock it out. The engine re-plans on its own, and the KPIs dip and recover.
+- **Open on your phone:** a built-in QR code lets visitors, for example in a pitch audience, scan it and try the prototype on their own phone.
 - Works on desktop and mobile. You can deep-link to a use case: `#hospital`, `#logistics`, `#student`.
-- Keyboard: `1` `2` `3` jump to a use case, `0`/`Esc` returns to the overview, `Space` runs the optimization.
+- Keyboard: `1` `2` `3` jump to a use case, `0`/`Esc` returns to the overview, `Space` runs the optimization (or triggers a disruption once optimized).
 
 > The numbers are simulated for illustration. No real solver runs behind this prototype.
 
