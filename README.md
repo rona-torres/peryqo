@@ -14,6 +14,13 @@ Peryqo is a startup concept from our **Entrepreneurship & Innovation** course: o
 
 Hospital rostering came out as the strongest use case in our evaluation. The student use case is being validated with a survey among fellow students.
 
+## Demo videos
+
+| 55-second demo | 2½-minute hands-on walkthrough |
+|---|---|
+| [![Peryqo demo video](docs/video/poster-demo.jpg)](docs/video/peryqo-demo-55s.mp4) | [![Peryqo walkthrough video](docs/video/poster-walkthrough.jpg)](docs/video/peryqo-walkthrough-2min.mp4) |
+| [▶ Watch the demo (55 s)](docs/video/peryqo-demo-55s.mp4) | [▶ Watch the walkthrough (2:31)](docs/video/peryqo-walkthrough-2min.mp4): clicks, rotating, zooming, approve & decline |
+
 ## What the prototype shows
 
 The course asks for *conceptual* prototypes (wireframes, cardboard or Lego models), not finished products. This is the digital equivalent of a cardboard model: a 3D scene you can explore in the browser that explains the idea and its value in under a minute.
