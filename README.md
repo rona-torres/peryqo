@@ -80,7 +80,8 @@ python3 -m http.server 8000
 
 ## Team
 
-- **Rona Torres**: concept, use-case research, prototype
-- **Sven Chatfield**: concept, use-case research
+**3D prototype designed and built by Rona Torres.**
+
+Project team: Emmanuel Okosa · Rona Torres · Sven Chatfield · Navhin Nantha Kumar · Garsha Khaksari
 
 Built for the Entrepreneurship & Innovation module, Business Administration with Informatics, Fachhochschule Südwestfalen (Soest), winter semester 2026/27.

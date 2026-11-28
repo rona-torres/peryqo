@@ -95,3 +95,4 @@ button { font: inherit; color: inherit; cursor: pointer; }
 @media (max-width: 820px) { .journey-link { margin-top: 0; } }
 
 .credits b { color: #c3cbdc; font-weight: 600; }
+.credits { justify-content: flex-start; }

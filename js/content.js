@@ -11,7 +11,8 @@ export const OVERVIEW = {
   facts: [
     ['Problem', 'Schedules in hospitals, logistics and student life are still built by hand — in spreadsheets, group chats and paper calendars. That costs time and causes clashes, gaps and burnout.'],
     ['Idea', 'One shared optimization core with configurable front-ends: one engine, several markets.'],
-    ['Team', 'Rona Torres & Sven Chatfield · Entrepreneurship & Innovation module, Fachhochschule Südwestfalen (Soest)'],
+    ['Team', 'Emmanuel Okosa, Rona Torres, Sven Chatfield, Navhin Nantha Kumar, Garsha Khaksari · Entrepreneurship & Innovation module, Fachhochschule Südwestfalen (Soest)'],
+    ['3D prototype', 'Designed and built by Rona Torres.'],
     ['This prototype', 'A conceptual model — the digital version of a cardboard prototype. It shows the idea and the user value, not a finished product.'],
   ],
 };
