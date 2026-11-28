@@ -120,3 +120,6 @@ export const USE_CASES = {
 // Public link the QR code points to. On GitHub Pages the page's own address is used automatically.
 // Elsewhere (e.g. a hosted preview) this link is used instead.
 export const PUBLIC_URL = 'https://claude.ai/artifact/VdFEydB5mx1EtFJftVvCra';
+
+// The guided step-by-step demo (approve / decline / choose). On GitHub Pages the relative journey.html is used.
+export const JOURNEY_URL = 'https://claude.ai/artifact/SNykgbmU58wYMNMkhqgrkq';

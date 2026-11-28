@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Peryqo Guided Demo</title>
+  <meta name="description" content="Peryqo plans, you decide: a guided 3D concept prototype. Peryqo builds ranked schedule options, shows clashes with other schedules, and lets you approve, decline or choose another." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/journey.css" />
+  <script type="importmap">
+    { "imports": { "three": "./vendor/three.module.min.js" } }
+  </script>
+</head>
+<body>
+  <header class="top">
+    <a class="brand" href="#top" aria-label="Peryqo home"><span class="mark" aria-hidden="true"><span></span></span>Peryqo</a>
+    <nav>
+      <a id="link-world" class="navlink" href="index.html">Explore the 3D world</a>
+      <button id="btn-qr" class="pill" aria-haspopup="dialog">Open on your phone</button>
+    </nav>
+  </header>
+
+  <main id="top">
+    <section class="hero">
+      <div class="hero-text">
+        <span class="tag">Prototype v2 · Guided demo</span>
+        <h1>Peryqo plans.<br />You decide.</h1>
+        <p class="lede">Peryqo builds complete schedule options, checks each one against the other schedules it touches, and recommends the best. You approve it, decline it, or pick another.</p>
+        <a class="cta" href="#demo">Start the demo</a>
+      </div>
+      <ul class="features">
+        <li><b>Recommended option</b><span>Three ranked plans, each with a fit score. The best one is marked.</span></li>
+        <li><b>Clash check</b><span>Every option is checked against other rosters, rotas and calendars, and each clash is shown.</span></li>
+        <li><b>You stay in control</b><span>Nothing goes live until you approve it. Decline one and you can pick another.</span></li>
+      </ul>
+    </section>
+
+    <section id="demo" class="demo" aria-label="Interactive demo">
+      <div class="tabs" role="tablist" id="tabs"></div>
+      <div class="stage">
+        <div id="scene" class="scene">
+          <div class="scene-hint">Drag to look around · click an option board to inspect it</div>
+        </div>
+        <aside class="panel" aria-live="polite">
+          <ol class="steps" id="steps"></ol>
+          <p class="who" id="s-who"></p>
+          <h2 id="s-title"></h2>
+          <p id="s-text" class="s-text"></p>
+          <div id="s-extra"></div>
+          <div class="btns" id="s-btns"></div>
+        </aside>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <span>Prototype v2 · Concept design · Entrepreneurship &amp; Innovation project by Rona Torres &amp; Sven Chatfield</span>
+    <span>All names and numbers are sample data.</span>
+  </footer>
+
+  <div id="qr-modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="qr-title" hidden>
+    <div class="modal-card">
+      <h2 id="qr-title">Try it on your phone</h2>
+      <p>Scan with your camera, then pick a use case and make the call yourself.</p>
+      <div id="qr-code" class="qr"></div>
+      <p id="qr-url" class="qr-url"></p>
+      <div class="btns center">
+        <button id="qr-copy" class="btn ghost">Copy link</button>
+        <button id="qr-close" class="btn primary">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="vendor/qrcode.js"></script>
+  <script type="module" src="js/journey.js"></script>
+</body>
+</html>

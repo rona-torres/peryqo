@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { OrbitControls } from '../vendor/OrbitControls.js';
 import { CSS2DRenderer, CSS2DObject } from '../vendor/CSS2DRenderer.js';
-import { USE_CASES, OVERVIEW, PUBLIC_URL } from './content.js';
+import { USE_CASES, OVERVIEW, PUBLIC_URL, JOURNEY_URL } from './content.js';
 
 const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const isMobile = window.matchMedia('(max-width: 820px)').matches;
@@ -599,6 +599,8 @@ renderer.domElement.addEventListener('pointermove', (e) => {
   const targets = current === 'overview' ? clickable : boards[current].blocks.map((x) => x.m);
   renderer.domElement.style.cursor = ray.intersectObjects(targets, false).length ? 'pointer' : '';
 });
+
+if (!location.hostname.endsWith('github.io')) document.getElementById('link-journey').href = JOURNEY_URL;
 
 // ---------- "open on your phone" QR ----------
 {

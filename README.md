@@ -1,6 +1,6 @@
 # Peryqo: 3D concept prototype of a scheduling & optimization engine
 
-**▶ Live demo: https://GITHUB_USER.github.io/peryqo/**
+**▶ 3D world: https://GITHUB_USER.github.io/peryqo/** · **▶ Guided demo: https://GITHUB_USER.github.io/peryqo/journey.html**
 
 ![Peryqo, hospital rostering view after optimization](docs/hospital.png)
 
@@ -33,6 +33,20 @@ The course asks for *conceptual* prototypes (wireframes, cardboard or Lego model
 |---|---|---|
 | ![Overview](docs/overview.png) | ![Logistics](docs/logistics.png) | ![Student](docs/student.png) |
 
+## Guided demo: Peryqo plans, you decide (`journey.html`)
+
+A second, step-by-step prototype for all three use cases (Sophie the ward manager, Mehmet the dispatcher, Lea the student):
+
+1. **Inputs:** the scattered inputs fly into the Peryqo engine.
+2. **Options:** Peryqo builds three complete schedules and ranks them by fit. Option A is marked **Recommended**.
+3. **Compare:** select an option to see which cards **clash with another schedule** (Ward B's roster, the driver & hall rota, fixed lectures and job shifts). Red lines link each clash to the slot it collides with, and every clash is explained.
+4. **Approve / decline / choose another:** approving an option that has clashes asks for confirmation first. Declined options are greyed out, and if you decline all three, Peryqo brings them back for another look.
+5. **Adapt:** something changes (a nurse calls in sick, a truck breaks down, an exam moves). Peryqo proposes a fix, and you approve it or decline it to see an alternative.
+
+| Compare & clashes | Approve a fix |
+|---|---|
+| ![Clashes](docs/guided-compare.png) | ![Fix](docs/guided-fix.png) |
+
 ## Tech
 
 - **Three.js** (WebGL) for the 3D scene, built entirely from code with no 3D model files
@@ -47,7 +61,10 @@ The course asks for *conceptual* prototypes (wireframes, cardboard or Lego model
 index.html        page layout and UI panel
 css/style.css     styling (desktop and mobile)
 js/main.js        3D scene, animations, camera, interaction
-js/content.js     all texts and KPI values (edit here to change the copy)
+js/content.js     all texts and KPI values for the 3D world
+journey.html      guided demo page
+js/journey.js     guided demo: 3D stage, options, clashes, approvals
+js/journey-content.js  guided demo stories, options, clashes and fixes
 vendor/           Three.js r160 (MIT licence)
 docs/             screenshots for this README
 ```
