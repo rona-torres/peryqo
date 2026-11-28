@@ -1,6 +1,6 @@
 # Peryqo: 3D concept prototype of a scheduling & optimization engine
 
-**▶ 3D world: https://GITHUB_USER.github.io/peryqo/** · **▶ Guided demo: https://GITHUB_USER.github.io/peryqo/journey.html**
+**▶ 3D world: https://RT1111-cyber.github.io/peryqo/** · **▶ Guided demo: https://RT1111-cyber.github.io/peryqo/journey.html**
 
 ![Peryqo, hospital rostering view after optimization](docs/hospital.png)
 
